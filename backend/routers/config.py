@@ -19,13 +19,6 @@ DEFAULT_CONFIG_KEYS = [
     "fw_webhook",
     "work_overtime",
     "log_retention_days",
-    "email_smtp_host",
-    "email_smtp_port",
-    "email_username",
-    "email_password",
-    "email_to",
-    "sms_provider",
-    "sms_api_key",
 ]
 
 

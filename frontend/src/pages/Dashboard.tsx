@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { Row, Col, Tag, Button, App, Skeleton, Progress } from 'antd'
+import { Row, Col, Tag, Button, App, Skeleton, Progress, Space } from 'antd'
 import {
   CheckCircleOutlined,
   PauseCircleOutlined,
@@ -74,6 +74,7 @@ function Dashboard() {
   const [data, setData] = useState<DashboardData | null>(loadCache)
   const [fetching, setFetching] = useState(false)
   const [skipping, setSkipping] = useState(false)
+  const [checking, setChecking] = useState(false)
   const [now, setNow] = useState(dayjs())
   const intervalRef = useRef<number | null>(null)
   const hasDataRef = useRef(false)
@@ -133,6 +134,20 @@ function Dashboard() {
     }
   }
 
+  const runCheckNow = async () => {
+    if (checking) return
+    setChecking(true)
+    try {
+      await api.post('/system/check-now')
+      message.success('已触发一次打卡检测')
+      fetchData(true)
+    } catch (e) {
+      message.error('触发检测失败')
+    } finally {
+      setChecking(false)
+    }
+  }
+
   const inWindow = data?.window === '上班打卡时间' || data?.window === '下班打卡时间'
   const showSkeleton = !data && fetching
   const progress = windowProgress(data?.shift || null, now)
@@ -147,15 +162,20 @@ function Dashboard() {
         title="仪表盘"
         subtitle="查看今日班次、打卡窗口状态和系统运行情况"
         actions={
-          <Button
-            type={data?.skipped ? 'default' : 'primary'}
-            danger={!data?.skipped}
-            onClick={toggleSkip}
-            loading={skipping}
-            disabled={skipping}
-          >
-            {data?.skipped ? '取消跳过今日' : '今日跳过'}
-          </Button>
+          <Space size={12}>
+            <Button onClick={runCheckNow} loading={checking} disabled={checking}>
+              立即检查
+            </Button>
+            <Button
+              type={data?.skipped ? 'default' : 'primary'}
+              danger={!data?.skipped}
+              onClick={toggleSkip}
+              loading={skipping}
+              disabled={skipping}
+            >
+              {data?.skipped ? '取消跳过今日' : '今日跳过'}
+            </Button>
+          </Space>
         }
       />
 
@@ -243,17 +263,7 @@ function Dashboard() {
 
       {/* 状态卡区：今日班次 / 班次进度 / 下次检测 */}
       <Row gutter={[24, 24]} style={{ marginBottom: 24 }}>
-        <Col xs={24} md={8}>
-          <StatusCard
-            label="今日班次"
-            value={data?.shift?.name || '休息'}
-            loading={showSkeleton}
-            tone={data?.shift ? 'primary' : 'neutral'}
-            icon={<DashboardOutlined />}
-            description={data?.shift ? `${data.shift.start_time} - ${data.shift.end_time}` : '今日无排班'}
-          />
-        </Col>
-        <Col xs={24} md={8}>
+        <Col xs={24} md={12}>
           <StatusCard
             label="班次进度"
             value={progress === null ? '—' : `${progress}%`}
@@ -275,7 +285,7 @@ function Dashboard() {
             )}
           </StatusCard>
         </Col>
-        <Col xs={24} md={8}>
+        <Col xs={24} md={12}>
           <StatusCard
             label="下次检测"
             value={`${secondsLeft} 秒后`}

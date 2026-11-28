@@ -4,7 +4,7 @@ from datetime import datetime
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from database import engine, Base, SessionLocal
-from routers import dashboard, shifts, schedule, logs, config, import_data, skip
+from routers import dashboard, shifts, schedule, logs, config, import_data, skip, system
 from scheduler import start_scheduler, stop_scheduler, is_scheduler_running
 from seed import seed_data
 from migrations import run_migrations
@@ -48,6 +48,7 @@ app.include_router(logs.router, prefix="/api")
 app.include_router(config.router, prefix="/api")
 app.include_router(import_data.router, prefix="/api")
 app.include_router(skip.router, prefix="/api")
+app.include_router(system.router, prefix="/api")
 
 
 @app.get("/")

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
 from sqlalchemy.orm import Session
-from datetime import date
+from datetime import date, time
 import json
 import re
 
@@ -106,11 +106,15 @@ def import_schedule_json(file: UploadFile = File(...), db: Session = Depends(get
                     if not shift:
                         shift = db.query(ShiftTemplate).filter(ShiftTemplate.name == f"{shift_name}班").first()
                     if not shift:
+                        # 与 PRD 一致：未知班次默认按 09:00-18:00 创建，
+                        # 否则没有上下班时间的班次永远不会进入打卡窗口。
                         shift = ShiftTemplate(
                             name=shift_name,
                             color="#1890ff",
-                            start_time=None,
-                            end_time=None,
+                            start_time=time(9, 0),
+                            end_time=time(18, 0),
+                            remind_before_min=15,
+                            remind_after_min=30,
                             is_rest=False,
                         )
                         db.add(shift)

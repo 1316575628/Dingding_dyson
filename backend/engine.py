@@ -1,5 +1,6 @@
 from datetime import datetime, date, timedelta
 import re
+import threading
 
 import requests
 from sqlalchemy.orm import Session
@@ -7,10 +8,13 @@ from sqlalchemy.orm import Session
 from database import SessionLocal
 from models import Schedule, SystemConfig
 from routers.config import get_config_value, set_config_value
-from services.push import push_all, log_info, log_warn, log_error
+from services.push import push_all, log_info, log_error
 
 # 带日期后缀的按日状态 key（clockInDetection_2026-09-03 / skip_2026-09-03 等）
 _DAILY_KEY_RE = re.compile(r"^(clockInDetection|clockOutDetection|skip)_\d{4}-\d{2}-\d{2}$")
+
+# 保证同一时刻只有一次检测在执行（定时任务与手动「立即检查」不重叠，避免重复推送）
+_run_lock = threading.Lock()
 
 
 def is_punched(status: str | None) -> bool:
@@ -137,6 +141,9 @@ def _find_current_schedule(db: Session, now: datetime):
 
 
 def run_check():
+    # 非阻塞获取执行锁：已有检查在跑时直接跳过本次
+    if not _run_lock.acquire(blocking=False):
+        return
     db = SessionLocal()
     try:
         now = datetime.now()
@@ -221,3 +228,4 @@ def run_check():
         log_error(db, "system", f"打卡检查异常: {e}")
     finally:
         db.close()
+        _run_lock.release()

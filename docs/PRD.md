@@ -419,9 +419,11 @@ http://192.168.10.6
 - [x] 后端代码（FastAPI + SQLAlchemy + APScheduler）
 - [x] 前端代码（React + Ant Design + Vite）
 - [x] Docker 配置（docker-compose + Dockerfile × 2 + nginx.conf）
-- [ ] 部署到 NAS（192.168.10.6）
-- [ ] 导入历史 data.json
-- [ ] 功能验证与调试
+- [x] 部署到 NAS（个人内网，192.168.10.6）
+- [x] 导入历史 data.json
+- [x] 功能验证与调试
+
+> 本项目为作者个人单用户自用，仅部署在自有 NAS 内网、无外网访问，不涉及多用户、认证或公网安全需求。
 
 ---
 

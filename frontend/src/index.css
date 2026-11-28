@@ -189,6 +189,47 @@ body {
   min-height: 100vh;
 }
 
+/* 移动端顶部栏（桌面隐藏，≤900px 显示） */
+.mobile-topbar {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: var(--gm-surface);
+  border-bottom: 1px solid var(--gm-outline-variant);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.mobile-topbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 999px;
+  font-size: 20px;
+  color: var(--gm-on-surface-variant);
+}
+
+.mobile-topbar-btn:hover {
+  background: var(--gm-surface-1);
+  color: var(--gm-on-surface);
+}
+
+.mobile-topbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--gm-on-surface);
+}
+
 .app-nav {
   width: 256px;
   flex-shrink: 0;
@@ -406,6 +447,10 @@ body {
    ============================================================ */
 
 @media (max-width: 900px) {
+  .mobile-topbar {
+    display: flex;
+  }
+
   .app-nav {
     display: none;
   }

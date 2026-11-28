@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from typing import List
-from pydantic import BaseModel, field_validator, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 from datetime import time
 
 from database import get_db
@@ -26,9 +26,9 @@ class ShiftCreate(BaseModel):
     color: str = "#1890ff"
     start_time: str | None = None
     end_time: str | None = None
-    remind_before_min: int = 15
-    remind_after_min: int = 30
-    overtime_min: int = 0
+    remind_before_min: int = Field(default=15, ge=0)
+    remind_after_min: int = Field(default=30, ge=0)
+    overtime_min: int = Field(default=0, ge=0)
     is_rest: bool = False
 
     @field_validator("start_time", "end_time")
@@ -48,9 +48,9 @@ class ShiftUpdate(BaseModel):
     color: str | None = None
     start_time: str | None = None
     end_time: str | None = None
-    remind_before_min: int | None = None
-    remind_after_min: int | None = None
-    overtime_min: int | None = None
+    remind_before_min: int | None = Field(default=None, ge=0)
+    remind_after_min: int | None = Field(default=None, ge=0)
+    overtime_min: int | None = Field(default=None, ge=0)
     is_rest: bool | None = None
 
     @field_validator("start_time", "end_time")
@@ -130,25 +130,28 @@ def update_shift(shift_id: int, payload: ShiftUpdate, db: Session = Depends(get_
     if not shift:
         raise HTTPException(status_code=404, detail="班次不存在")
 
-    if payload.name is not None:
-        existing = db.query(ShiftTemplate).filter(ShiftTemplate.name == payload.name).first()
+    # exclude_unset 区分「未传」和「显式传 null」，从而允许把时间清空
+    data = payload.model_dump(exclude_unset=True)
+
+    if data.get("name") is not None:
+        existing = db.query(ShiftTemplate).filter(ShiftTemplate.name == data["name"]).first()
         if existing and existing.id != shift_id:
             raise HTTPException(status_code=400, detail="班次名称已存在")
-        shift.name = payload.name
-    if payload.color is not None:
-        shift.color = payload.color
-    if payload.start_time is not None:
-        shift.start_time = str_to_time(payload.start_time)
-    if payload.end_time is not None:
-        shift.end_time = str_to_time(payload.end_time)
-    if payload.remind_before_min is not None:
-        shift.remind_before_min = payload.remind_before_min
-    if payload.remind_after_min is not None:
-        shift.remind_after_min = payload.remind_after_min
-    if payload.overtime_min is not None:
-        shift.overtime_min = payload.overtime_min
-    if payload.is_rest is not None:
-        shift.is_rest = payload.is_rest
+        shift.name = data["name"]
+    if data.get("color") is not None:
+        shift.color = data["color"]
+    if "start_time" in data:
+        shift.start_time = str_to_time(data["start_time"]) if data["start_time"] else None
+    if "end_time" in data:
+        shift.end_time = str_to_time(data["end_time"]) if data["end_time"] else None
+    if data.get("remind_before_min") is not None:
+        shift.remind_before_min = data["remind_before_min"]
+    if data.get("remind_after_min") is not None:
+        shift.remind_after_min = data["remind_after_min"]
+    if data.get("overtime_min") is not None:
+        shift.overtime_min = data["overtime_min"]
+    if data.get("is_rest") is not None:
+        shift.is_rest = data["is_rest"]
 
     # 更新后若为非休息班次，必须确保上下班时间完整
     if not shift.is_rest and (shift.start_time is None or shift.end_time is None):

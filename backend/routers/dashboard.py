@@ -3,12 +3,12 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
-from datetime import datetime, date, timedelta
+from datetime import datetime, timedelta
 
 from database import get_db
 from models import Schedule
 from routers.config import get_config_value
-from engine import should_notify_for_date, query_vika_status
+from engine import should_notify_for_date, query_vika_status, is_skipped_today
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
@@ -125,9 +125,3 @@ def dashboard(db: Session = Depends(get_db)):
                         result[result_key] = f"查询失败: {e}"
 
     return result
-
-
-def is_skipped_today(db: Session) -> bool:
-    key = f"skip_{date.today().isoformat()}"
-    val = get_config_value(db, key)
-    return val == "1"
