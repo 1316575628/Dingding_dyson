@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Table, Select, DatePicker, Input, Button, message } from 'antd'
+import { Table, Select, DatePicker, Input, Button, App } from 'antd'
 import { SearchOutlined, FilterOutlined } from '@ant-design/icons'
 import dayjs from 'dayjs'
 import api from '../api'
@@ -25,6 +25,7 @@ const levelMeta: Record<string, { label: string; color: string; bg: string }> = 
 const typeMap: Record<string, string> = { work: '上班提醒', worked: '下班提醒', system: '系统' }
 
 function Logs() {
+  const { message } = App.useApp()
   const [logs, setLogs] = useState<LogItem[]>([])
   const [loading, setLoading] = useState(false)
   const [pagination, setPagination] = useState({ current: 1, pageSize: 20, total: 0 })

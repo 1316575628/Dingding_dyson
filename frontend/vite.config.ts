@@ -14,5 +14,14 @@ export default defineConfig({
   },
   build: {
     outDir: 'dist',
+    rollupOptions: {
+      output: {
+        // 拆分第三方依赖，避免所有代码打成一个巨型 chunk，利于浏览器缓存
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router-dom'],
+          antd: ['antd', '@ant-design/icons', 'dayjs'],
+        },
+      },
+    },
   },
 })

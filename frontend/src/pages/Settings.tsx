@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { Form, Input, Button, Tabs, message, Space } from 'antd'
+import { Form, Input, Button, Tabs, App, Space } from 'antd'
 import {
   UploadOutlined,
   ReloadOutlined,
@@ -14,6 +14,7 @@ import PageHeader from '../components/PageHeader'
 import SectionCard from '../components/SectionCard'
 
 function Settings() {
+  const { message } = App.useApp()
   const [form] = Form.useForm()
   const [loading, setLoading] = useState(false)
   const [reloadLoading, setReloadLoading] = useState(false)

@@ -27,7 +27,7 @@ const gmTheme = {
     colorBorderSecondary: '#e8eaed',
     borderRadius: 8,
     fontFamily:
-      "'Roboto', 'Google Sans', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif",
+      "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif",
     fontSize: 14,
     controlHeight: 40,
     lineHeight: 1.6,

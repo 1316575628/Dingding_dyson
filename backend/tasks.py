@@ -1,6 +1,8 @@
 import os
-import shutil
 import re
+import shutil
+import sqlite3
+from contextlib import closing
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -67,11 +69,17 @@ def backup_data():
         _ensure_dir(backup_dir)
 
         # 备份 SQLite 数据库
+        # 使用 SQLite 官方 backup API 而非直接复制文件：WAL 模式下已提交的事务
+        # 可能仍在 -wal 文件中，直接 copy .db 会丢失这部分数据或产生不一致快照。
         db_url = os.getenv("DATABASE_URL", "sqlite:////data/dingding.db")
         if db_url.startswith("sqlite:///"):
-            db_path = Path(db_url.replace("sqlite:////", "/"))
+            db_path = Path(db_url[len("sqlite:///"):])
             if db_path.exists():
-                shutil.copy2(db_path, backup_dir / "dingding.db")
+                dest_db = backup_dir / "dingding.db"
+                with closing(sqlite3.connect(str(db_path))) as src, closing(
+                    sqlite3.connect(str(dest_db))
+                ) as dst:
+                    src.backup(dst)
 
         # 备份 config.json
         config_path = data_dir / "config.json"

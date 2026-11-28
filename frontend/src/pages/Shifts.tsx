@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Table, Button, Modal, Form, Input, TimePicker, InputNumber, Switch, ColorPicker, message, Popconfirm, Tag } from 'antd'
+import { Table, Button, Modal, Form, Input, TimePicker, InputNumber, Switch, ColorPicker, App, Popconfirm, Tag } from 'antd'
 import { PlusOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons'
 import api from '../api'
 import dayjs from 'dayjs'
@@ -19,6 +19,7 @@ interface Shift {
 }
 
 function Shifts() {
+  const { message } = App.useApp()
   const [shifts, setShifts] = useState<Shift[]>([])
   const [loading, setLoading] = useState(false)
   const [modalOpen, setModalOpen] = useState(false)

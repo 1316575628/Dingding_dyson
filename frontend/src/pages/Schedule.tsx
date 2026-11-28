@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Drawer, message, Button, Tooltip } from 'antd'
+import { Drawer, App, Button, Tooltip } from 'antd'
 import { LeftOutlined, RightOutlined, CalendarOutlined, DeleteOutlined } from '@ant-design/icons'
 import type { Dayjs } from 'dayjs'
 import dayjs from 'dayjs'
@@ -34,6 +34,7 @@ function buildMonthGrid(month: Dayjs): Dayjs[] {
 }
 
 function SchedulePage() {
+  const { message } = App.useApp()
   const [shifts, setShifts] = useState<Shift[]>([])
   const [scheduleMap, setScheduleMap] = useState<Record<string, ScheduleItem>>({})
   const [selectedDate, setSelectedDate] = useState<Dayjs | null>(null)

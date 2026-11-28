@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { Row, Col, Tag, Button, message, Skeleton, Progress } from 'antd'
+import { Row, Col, Tag, Button, App, Skeleton, Progress } from 'antd'
 import {
   CheckCircleOutlined,
   PauseCircleOutlined,
@@ -70,6 +70,7 @@ function windowProgress(shift: Shift | null, now: dayjs.Dayjs): number | null {
 }
 
 function Dashboard() {
+  const { message } = App.useApp()
   const [data, setData] = useState<DashboardData | null>(loadCache)
   const [fetching, setFetching] = useState(false)
   const [skipping, setSkipping] = useState(false)
