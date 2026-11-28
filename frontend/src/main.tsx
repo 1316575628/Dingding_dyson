@@ -21,11 +21,11 @@ const gmTheme = {
     colorText: '#202124',
     colorTextSecondary: '#5f6368',
     colorTextTertiary: '#80868b',
-    colorBgLayout: '#f8f9fa',
+    colorBgLayout: '#eef2fb',
     colorBgContainer: '#ffffff',
-    colorBorder: '#dadce0',
-    colorBorderSecondary: '#e8eaed',
-    borderRadius: 8,
+    colorBorder: 'rgba(15, 23, 42, 0.12)',
+    colorBorderSecondary: 'rgba(15, 23, 42, 0.07)',
+    borderRadius: 12,
     fontFamily:
       "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif",
     fontSize: 14,
@@ -45,7 +45,7 @@ const gmTheme = {
       dangerShadow: 'none',
     },
     Card: {
-      borderRadiusLG: 12,
+      borderRadiusLG: 18,
       paddingLG: 24,
     },
     Table: {
@@ -57,7 +57,7 @@ const gmTheme = {
       cellPaddingInline: 16,
     },
     Modal: {
-      borderRadiusLG: 16,
+      borderRadiusLG: 18,
       paddingContentHorizontal: 28,
     },
     Drawer: {

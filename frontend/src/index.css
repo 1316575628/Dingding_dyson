@@ -1,44 +1,53 @@
 /* ============================================================
-   Google Design 风格设计系统 — 深度重构版
-   色彩角色遵循 Material 3 tonal palette 规范
+   Liquid Glass 设计系统
+   —— 极光渐变背景 + 磨砂玻璃面板 + 高光描边 + 柔和投影
    ============================================================ */
 
 :root {
   /* —— 主色（Google Blue）—— */
   --gm-primary: #1a73e8;
   --gm-on-primary: #ffffff;
-  --gm-primary-container: #d3e3fd;
-  --gm-on-primary-container: #041e49;
+  --gm-primary-container: rgba(26, 115, 232, 0.14);
+  --gm-on-primary-container: #17408b;
   --gm-primary-hover: #1765cc;
-  --gm-primary-dim: rgba(26, 115, 232, 0.08);
+  --gm-primary-dim: rgba(26, 115, 232, 0.1);
 
   /* —— 功能色 —— */
   --gm-error: #d93025;
-  --gm-error-container: #fce8e6;
+  --gm-error-container: rgba(217, 48, 37, 0.12);
   --gm-success: #188038;
-  --gm-success-container: #e6f4ea;
+  --gm-success-container: rgba(24, 128, 56, 0.12);
   --gm-warning: #ea8600;
-  --gm-warning-container: #fef7e0;
+  --gm-warning-container: rgba(234, 134, 0, 0.14);
 
-  /* —— 中性面 —— */
-  --gm-background: #f8f9fa;
-  --gm-surface: #ffffff;
-  --gm-surface-1: #f1f3f4;
-  --gm-surface-2: #e8eaed;
+  /* —— 中性面（半透明，供玻璃面板使用）—— */
+  --gm-background: #eef2fb;
+  --gm-surface: rgba(255, 255, 255, 0.62);
+  --gm-surface-1: rgba(255, 255, 255, 0.46);
+  --gm-surface-2: rgba(15, 23, 42, 0.06);
+
+  /* —— 玻璃专用令牌 —— */
+  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.4) 100%);
+  --glass-bg-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%);
+  --glass-border: rgba(255, 255, 255, 0.68);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glass-blur: blur(20px) saturate(160%);
+  --glass-shadow: 0 10px 30px rgba(23, 43, 77, 0.1), 0 2px 8px rgba(23, 43, 77, 0.05);
+  --glass-shadow-hover: 0 18px 44px rgba(23, 43, 77, 0.16), 0 4px 12px rgba(23, 43, 77, 0.08);
 
   /* —— 文字 —— */
-  --gm-on-surface: #202124;
-  --gm-on-surface-variant: #5f6368;
-  --gm-on-surface-faint: #80868b;
+  --gm-on-surface: #111827;
+  --gm-on-surface-variant: #4b5563;
+  --gm-on-surface-faint: #9aa3b2;
 
   /* —— 线条 —— */
-  --gm-outline: #dadce0;
-  --gm-outline-variant: #e8eaed;
+  --gm-outline: rgba(15, 23, 42, 0.14);
+  --gm-outline-variant: rgba(15, 23, 42, 0.07);
 
-  /* —— 海拔（仅用于交互态和浮层）—— */
-  --elev-1: 0 1px 2px 0 rgba(60, 64, 67, 0.1), 0 1px 3px 1px rgba(60, 64, 67, 0.06);
-  --elev-2: 0 1px 3px 0 rgba(60, 64, 67, 0.12), 0 4px 8px 3px rgba(60, 64, 67, 0.06);
-  --elev-3: 0 4px 8px 0 rgba(60, 64, 67, 0.14), 0 12px 28px 4px rgba(60, 64, 67, 0.08);
+  /* —— 海拔（兼容旧引用）—— */
+  --elev-1: 0 6px 18px rgba(23, 43, 77, 0.08);
+  --elev-2: 0 10px 30px rgba(23, 43, 77, 0.12);
+  --elev-3: 0 18px 48px rgba(23, 43, 77, 0.18);
 
   /* —— 缓动 —— */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -60,9 +69,18 @@ html {
 
 body {
   margin: 0;
+  min-height: 100vh;
   font-family: var(--font-sans);
-  background: var(--gm-background);
   color: var(--gm-on-surface);
+  background-color: var(--gm-background);
+  /* 极光光晕：为玻璃面板提供可被模糊的色彩背景 */
+  background-image:
+    radial-gradient(900px 620px at 10% -12%, rgba(26, 115, 232, 0.26), transparent 62%),
+    radial-gradient(820px 620px at 92% 6%, rgba(52, 168, 83, 0.18), transparent 60%),
+    radial-gradient(900px 720px at 74% 104%, rgba(168, 85, 247, 0.16), transparent 60%),
+    radial-gradient(760px 640px at 14% 92%, rgba(251, 188, 5, 0.16), transparent 60%),
+    linear-gradient(180deg, #eef2fb 0%, #e9eef9 100%);
+  background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: 'tnum';
@@ -73,34 +91,34 @@ body {
 }
 
 ::selection {
-  background: var(--gm-primary-container);
+  background: rgba(26, 115, 232, 0.2);
   color: var(--gm-on-primary-container);
 }
 
 /* ============================================================
-   排版体系（Google Sans Display 层级）
+   排版体系
    ============================================================ */
 
 .gm-display {
-  font-size: 28px;
-  font-weight: 400;
-  letter-spacing: -0.5px;
-  line-height: 1.25;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
   color: var(--gm-on-surface);
 }
 
 .gm-headline {
   font-size: 22px;
-  font-weight: 400;
-  letter-spacing: -0.2px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
   line-height: 1.3;
   color: var(--gm-on-surface);
 }
 
 .gm-title {
   font-size: 16px;
-  font-weight: 500;
-  letter-spacing: 0.1px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
   color: var(--gm-on-surface);
 }
 
@@ -121,28 +139,35 @@ body {
 
 .gm-metric {
   font-size: 32px;
-  font-weight: 400;
-  letter-spacing: -0.5px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
   line-height: 1.15;
   font-variant-numeric: tabular-nums;
   color: var(--gm-on-surface);
 }
 
 /* ============================================================
-   卡片体系（扁平 + 发丝线，悬停才升起）
+   玻璃卡片
    ============================================================ */
 
 .gm-card {
-  background: var(--gm-surface);
-  border: 1px solid var(--gm-outline-variant);
-  border-radius: 12px;
-  transition: box-shadow var(--duration-short) var(--ease-standard),
-    border-color var(--duration-short) var(--ease-standard);
+  position: relative;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 18px;
+  box-shadow: var(--glass-shadow), var(--glass-highlight);
+  overflow: hidden;
+  transition: box-shadow var(--duration-medium) var(--ease-standard),
+    transform var(--duration-medium) var(--ease-standard),
+    border-color var(--duration-medium) var(--ease-standard);
 }
 
 .gm-card--hoverable:hover {
-  box-shadow: var(--elev-1);
-  border-color: var(--gm-outline);
+  box-shadow: var(--glass-shadow-hover), var(--glass-highlight);
+  border-color: rgba(255, 255, 255, 0.85);
+  transform: translateY(-2px);
 }
 
 /* ============================================================
@@ -181,7 +206,7 @@ body {
 }
 
 /* ============================================================
-   自定义 App Shell（导航）
+   App Shell（玻璃导航）
    ============================================================ */
 
 .app-shell {
@@ -195,11 +220,14 @@ body {
   align-items: center;
   gap: 8px;
   padding: 8px 12px;
-  background: var(--gm-surface);
-  border-bottom: 1px solid var(--gm-outline-variant);
   position: sticky;
   top: 0;
   z-index: 20;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-bottom: 1px solid var(--glass-border);
+  box-shadow: 0 8px 24px rgba(23, 43, 77, 0.06);
 }
 
 .mobile-topbar-btn {
@@ -214,10 +242,11 @@ body {
   border-radius: 999px;
   font-size: 20px;
   color: var(--gm-on-surface-variant);
+  transition: background var(--duration-short) var(--ease-standard);
 }
 
 .mobile-topbar-btn:hover {
-  background: var(--gm-surface-1);
+  background: rgba(255, 255, 255, 0.6);
   color: var(--gm-on-surface);
 }
 
@@ -238,9 +267,12 @@ body {
   height: 100vh;
   display: flex;
   flex-direction: column;
-  padding: 8px 12px;
-  border-right: 1px solid var(--gm-outline-variant);
-  background: var(--gm-surface);
+  padding: 10px 12px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border-right: 1px solid var(--glass-border);
+  box-shadow: 8px 0 40px rgba(23, 43, 77, 0.05);
   transition: width var(--duration-medium) var(--ease-standard);
   overflow: hidden;
 }
@@ -269,33 +301,37 @@ body {
   gap: 14px;
   height: 48px;
   padding: 0 14px;
-  margin: 2px 0;
+  margin: 3px 0;
   border-radius: 999px;
   font-size: 14px;
   font-weight: 500;
   color: var(--gm-on-surface-variant);
   text-decoration: none;
   cursor: pointer;
-  border: none;
+  border: 1px solid transparent;
   background: transparent;
   width: 100%;
   text-align: left;
   transition: background var(--duration-short) var(--ease-standard),
-    color var(--duration-short) var(--ease-standard);
+    color var(--duration-short) var(--ease-standard),
+    border-color var(--duration-short) var(--ease-standard);
 }
 
 .app-nav-item:hover {
-  background: var(--gm-surface-1);
+  background: rgba(255, 255, 255, 0.55);
+  border-color: rgba(255, 255, 255, 0.6);
   color: var(--gm-on-surface);
 }
 
 .app-nav-item--active {
-  background: var(--gm-primary-container);
+  background: linear-gradient(135deg, rgba(26, 115, 232, 0.18), rgba(26, 115, 232, 0.08));
+  border-color: rgba(255, 255, 255, 0.6);
   color: var(--gm-on-primary-container);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .app-nav-item--active .app-nav-item-icon {
-  color: var(--gm-on-primary-container);
+  color: var(--gm-primary);
 }
 
 .app-nav-item-icon {
@@ -330,10 +366,10 @@ body {
 
 .page-header-title {
   margin: 0;
-  font-size: 28px;
-  font-weight: 400;
-  letter-spacing: -0.5px;
-  line-height: 1.25;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.6px;
+  line-height: 1.2;
   color: var(--gm-on-surface);
 }
 
@@ -344,17 +380,72 @@ body {
 }
 
 /* ============================================================
-   Ant Design 精准覆盖（仅令牌无法覆盖的部分）
+   Ant Design 玻璃化覆盖
    ============================================================ */
 
-/* 表格 */
+/* 输入类控件：磨砂玻璃 */
+.ant-input,
+.ant-input-affix-wrapper,
+.ant-input-number,
+.ant-picker,
+.ant-select:not(.ant-select-customize-input) .ant-select-selector {
+  background: rgba(255, 255, 255, 0.58) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  border-color: rgba(255, 255, 255, 0.72) !important;
+}
+
+.ant-input:hover,
+.ant-input-affix-wrapper:hover,
+.ant-input-number:hover,
+.ant-picker:hover,
+.ant-select:not(.ant-select-customize-input):hover .ant-select-selector {
+  border-color: rgba(26, 115, 232, 0.4) !important;
+}
+
+/* 默认按钮 */
+.ant-btn-default {
+  background: rgba(255, 255, 255, 0.6) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(150%);
+  backdrop-filter: blur(10px) saturate(150%);
+  border-color: rgba(255, 255, 255, 0.78) !important;
+}
+
+.ant-btn-default:hover {
+  background: rgba(255, 255, 255, 0.82) !important;
+  border-color: rgba(26, 115, 232, 0.35) !important;
+}
+
+/* 主按钮：柔和渐变 + 彩色投影（危险按钮保持红色语义） */
+.ant-btn-primary:not(.ant-btn-dangerous) {
+  background: linear-gradient(135deg, #4c8df6 0%, #1a73e8 100%) !important;
+  border: none !important;
+  box-shadow: 0 8px 20px rgba(26, 115, 232, 0.28) !important;
+}
+
+.ant-btn-primary:not(.ant-btn-dangerous):hover {
+  background: linear-gradient(135deg, #3f83f5 0%, #1765cc 100%) !important;
+}
+
+.ant-btn-primary.ant-btn-dangerous {
+  box-shadow: 0 8px 20px rgba(217, 48, 37, 0.24) !important;
+}
+
+/* 表格：透明融入玻璃卡片 */
+.ant-table,
+.ant-table-container,
+.ant-table-content,
+.ant-table-thead > tr > th,
+.ant-table-tbody > tr > td {
+  background: transparent !important;
+}
+
 .ant-table-thead > tr > th {
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.5px;
   text-transform: uppercase;
   color: var(--gm-on-surface-faint) !important;
-  background: transparent !important;
   border-bottom: 1px solid var(--gm-outline) !important;
   padding: 12px 16px !important;
 }
@@ -366,25 +457,46 @@ body {
 }
 
 .ant-table-tbody > tr:hover > td {
-  background: var(--gm-surface-1) !important;
+  background: rgba(255, 255, 255, 0.5) !important;
 }
 
 .ant-table-tbody > tr:last-child > td {
   border-bottom: none !important;
 }
 
-/* 消息提示：底部 Snackbar */
+/* 浮层：弹窗 / 抽屉 / 下拉 使用更强玻璃 */
+.ant-modal-content,
+.ant-drawer-content {
+  background: var(--glass-bg-strong) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow-hover) !important;
+}
+
+.ant-drawer-header {
+  border-bottom: 1px solid var(--gm-outline-variant) !important;
+  background: transparent !important;
+}
+
+.ant-modal-header {
+  background: transparent !important;
+}
+
+/* 消息提示：磨砂深色 Snackbar */
 .ant-message {
   top: auto !important;
   bottom: 32px !important;
 }
 
 .ant-message-notice-content {
-  border-radius: 8px !important;
+  border-radius: 12px !important;
   box-shadow: var(--elev-3) !important;
   font-weight: 500;
-  background: #323639;
-  color: #fff;
+  background: rgba(20, 26, 36, 0.78) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  color: #fff !important;
   padding: 12px 20px !important;
 }
 
@@ -406,11 +518,12 @@ body {
 }
 
 .gm-tabs > .ant-tabs-nav .ant-tabs-tab:hover {
-  background: var(--gm-surface-1);
+  background: rgba(255, 255, 255, 0.5);
 }
 
 .gm-tabs > .ant-tabs-nav .ant-tabs-tab-active {
-  background: var(--gm-primary-container) !important;
+  background: linear-gradient(135deg, rgba(26, 115, 232, 0.18), rgba(26, 115, 232, 0.08)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
 .gm-tabs > .ant-tabs-nav .ant-tabs-tab-active .ant-tabs-tab-btn {
@@ -420,6 +533,11 @@ body {
 
 .gm-tabs > .ant-tabs-nav .ant-tabs-ink-bar {
   display: none !important;
+}
+
+/* 进度条轨道更贴合玻璃 */
+.ant-progress-inner {
+  background: rgba(15, 23, 42, 0.08) !important;
 }
 
 /* 滚动条 */
@@ -433,13 +551,26 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--gm-outline);
+  background: rgba(15, 23, 42, 0.2);
   border-radius: 999px;
-  border: 3px solid var(--gm-background);
+  border: 3px solid transparent;
+  background-clip: padding-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--gm-on-surface-faint);
+  background: rgba(15, 23, 42, 0.34);
+  background-clip: padding-box;
+}
+
+/* 不支持 backdrop-filter 时退化为更高不透明度，保证可读性 */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gm-card,
+  .app-nav,
+  .mobile-topbar,
+  .ant-modal-content,
+  .ant-drawer-content {
+    background: rgba(255, 255, 255, 0.92);
+  }
 }
 
 /* ============================================================
