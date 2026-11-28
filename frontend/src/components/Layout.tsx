@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { Drawer, Tooltip } from 'antd'
+import { Drawer, Skeleton, Tooltip } from 'antd'
 import {
   DashboardOutlined,
   ClockCircleOutlined,
@@ -37,6 +37,15 @@ function BrandMark() {
       <line x1="16" y1="16" x2="22.5" y2="19" stroke="#fbbc05" strokeWidth="2.5" strokeLinecap="round" />
       <circle cx="16" cy="16" r="2" fill="#202124" />
     </svg>
+  )
+}
+
+/** 内容区懒加载占位：保持外壳不动，仅内容区显示骨架 */
+function PageFallback() {
+  return (
+    <div style={{ paddingTop: 36 }}>
+      <Skeleton active paragraph={{ rows: 4 }} />
+    </div>
   )
 }
 
@@ -126,9 +135,11 @@ function Layout() {
 
         <main style={{ flex: 1, minWidth: 0 }}>
           <div className="site-layout-content" key={location.pathname}>
-            <div className="page-fade">
-              <Outlet />
-            </div>
+            <Suspense fallback={<PageFallback />}>
+              <div className="page-fade">
+                <Outlet />
+              </div>
+            </Suspense>
           </div>
         </main>
       </div>

@@ -267,18 +267,21 @@ body {
   padding: 0 40px 48px;
 }
 
+/* 页面切换：玻璃消散（模糊 + 轻微缩放淡入） */
 .page-fade {
-  animation: pageFade var(--duration-medium) var(--ease-decelerate);
+  animation: pageFade 320ms var(--ease-decelerate) backwards;
 }
 
 @keyframes pageFade {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: scale(0.988) translateY(6px);
+    filter: blur(6px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: scale(1) translateY(0);
+    filter: none;
   }
 }
 
@@ -292,6 +295,11 @@ body {
 
   /* 无限循环的氛围光需彻底停止，避免快速闪烁 */
   .ambient-bg span {
+    animation: none !important;
+  }
+
+  /* 页面切换动画在减弱动效模式下直接取消 */
+  .page-fade {
     animation: none !important;
   }
 }
