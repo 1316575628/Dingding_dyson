@@ -27,18 +27,22 @@
   --gm-surface-2: rgba(15, 23, 42, 0.06);
 
   /* —— 玻璃专用令牌 —— */
-  --glass-bg: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.4) 100%);
-  --glass-bg-strong: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.56) 100%);
-  --glass-border: rgba(255, 255, 255, 0.68);
-  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --glass-blur: blur(20px) saturate(160%);
-  --glass-shadow: 0 10px 30px rgba(23, 43, 77, 0.1), 0 2px 8px rgba(23, 43, 77, 0.05);
-  --glass-shadow-hover: 0 18px 44px rgba(23, 43, 77, 0.16), 0 4px 12px rgba(23, 43, 77, 0.08);
+  --glass-bg:
+    radial-gradient(130% 120% at 0% 0%, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0) 52%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 100%);
+  --glass-bg-strong:
+    radial-gradient(120% 120% at 0% 0%, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.56) 100%);
+  --glass-border: rgba(255, 255, 255, 0.7);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+  --glass-blur: blur(20px) saturate(165%);
+  --glass-shadow: 0 12px 34px rgba(23, 43, 77, 0.12), 0 2px 8px rgba(23, 43, 77, 0.06);
+  --glass-shadow-hover: 0 22px 52px rgba(23, 43, 77, 0.18), 0 4px 14px rgba(23, 43, 77, 0.08);
 
   /* —— 文字 —— */
   --gm-on-surface: #111827;
   --gm-on-surface-variant: #4b5563;
-  --gm-on-surface-faint: #9aa3b2;
+  --gm-on-surface-faint: #6b7280;
 
   /* —— 线条 —— */
   --gm-outline: rgba(15, 23, 42, 0.14);
@@ -88,6 +92,70 @@ body {
 
 #root {
   min-height: 100vh;
+  position: relative;
+  z-index: 0;
+}
+
+/* ============================================================
+   动态氛围光层（纯装饰，缓慢流动）
+   ============================================================ */
+
+.ambient-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ambient-bg span {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(72px);
+  opacity: 0.5;
+  will-change: transform;
+}
+
+.ambient-bg span:nth-child(1) {
+  width: 44vw;
+  height: 44vw;
+  left: -10vw;
+  top: -12vh;
+  background: radial-gradient(circle, rgba(26, 115, 232, 0.55) 0%, rgba(26, 115, 232, 0) 70%);
+  animation: ambientDriftA 30s ease-in-out infinite;
+}
+
+.ambient-bg span:nth-child(2) {
+  width: 38vw;
+  height: 38vw;
+  right: -8vw;
+  top: 8vh;
+  background: radial-gradient(circle, rgba(52, 168, 83, 0.42) 0%, rgba(52, 168, 83, 0) 70%);
+  animation: ambientDriftB 38s ease-in-out infinite;
+}
+
+.ambient-bg span:nth-child(3) {
+  width: 40vw;
+  height: 40vw;
+  left: 30vw;
+  bottom: -18vh;
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.4) 0%, rgba(168, 85, 247, 0) 70%);
+  animation: ambientDriftC 44s ease-in-out infinite;
+}
+
+@keyframes ambientDriftA {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6vw, 5vh, 0) scale(1.12); }
+}
+
+@keyframes ambientDriftB {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.04); }
+  50% { transform: translate3d(-5vw, 4vh, 0) scale(0.94); }
+}
+
+@keyframes ambientDriftC {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4vw, -5vh, 0) scale(1.1); }
 }
 
 ::selection {
@@ -202,6 +270,11 @@ body {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+
+  /* 无限循环的氛围光需彻底停止，避免快速闪烁 */
+  .ambient-bg span {
+    animation: none !important;
   }
 }
 
@@ -571,6 +644,66 @@ body {
   .ant-drawer-content {
     background: rgba(255, 255, 255, 0.92);
   }
+}
+
+/* ============================================================
+   二次打磨：浮层玻璃化 / 焦点可见性 / 细节
+   ============================================================ */
+
+/* 键盘焦点：自绘导航按钮保持可见焦点环 */
+.app-nav-item:focus-visible,
+.mobile-topbar-btn:focus-visible {
+  outline: 2px solid var(--gm-primary);
+  outline-offset: 2px;
+}
+
+/* 浮层（下拉 / 选择面板 / 日期面板 / 气泡）统一磨砂玻璃 */
+.ant-select-dropdown,
+.ant-dropdown .ant-dropdown-menu,
+.ant-picker-panel-container,
+.ant-popover-inner {
+  background: var(--glass-bg-strong) !important;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px !important;
+  box-shadow: var(--glass-shadow-hover) !important;
+}
+
+.ant-select-dropdown {
+  padding: 6px !important;
+}
+
+.ant-select-item {
+  border-radius: 8px !important;
+}
+
+.ant-select-item-option-active:not(.ant-select-item-option-disabled) {
+  background: rgba(255, 255, 255, 0.55) !important;
+}
+
+.ant-select-item-option-selected:not(.ant-select-item-option-disabled) {
+  background: var(--gm-primary-container) !important;
+  color: var(--gm-on-primary-container) !important;
+  font-weight: 600;
+}
+
+.ant-picker-cell-in-view.ant-picker-cell-selected .ant-picker-cell-inner {
+  background: linear-gradient(135deg, #4c8df6 0%, #1a73e8 100%) !important;
+}
+
+/* 输入聚焦时更通透 */
+.ant-input:focus,
+.ant-input-focused,
+.ant-input-affix-wrapper-focused {
+  background: rgba(255, 255, 255, 0.82) !important;
+}
+
+/* 告警条圆角与玻璃质感 */
+.ant-alert {
+  border-radius: 14px !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
 }
 
 /* ============================================================

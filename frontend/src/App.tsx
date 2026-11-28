@@ -28,18 +28,27 @@ function PageFallback() {
 
 function App() {
   return (
-    <Suspense fallback={<PageFallback />}>
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<Navigate to="/dashboard" replace />} />
-          <Route path="dashboard" element={<Dashboard />} />
-          <Route path="shifts" element={<Shifts />} />
-          <Route path="schedule" element={<Schedule />} />
-          <Route path="logs" element={<Logs />} />
-          <Route path="settings" element={<Settings />} />
-        </Route>
-      </Routes>
-    </Suspense>
+    <>
+      {/* 动态氛围光层：为玻璃面板提供缓慢流动的色彩，纯装饰 */}
+      <div className="ambient-bg" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route path="dashboard" element={<Dashboard />} />
+            <Route path="shifts" element={<Shifts />} />
+            <Route path="schedule" element={<Schedule />} />
+            <Route path="logs" element={<Logs />} />
+            <Route path="settings" element={<Settings />} />
+          </Route>
+        </Routes>
+      </Suspense>
+    </>
   )
 }
 
