@@ -57,6 +57,7 @@ def read_root():
 
 
 @app.get("/health")
+@app.get("/api/health")
 def health_check():
     db = None
     db_ok = False

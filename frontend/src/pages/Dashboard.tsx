@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef } from 'react'
-import { Row, Col, Tag, Button, App, Skeleton, Progress, Space } from 'antd'
+import { Row, Col, Tag, Button, App, Skeleton, Progress, Space, Alert } from 'antd'
 import {
   CheckCircleOutlined,
   PauseCircleOutlined,
@@ -25,6 +25,11 @@ interface Shift {
   start_time: string
   end_time: string
   is_rest: boolean
+}
+
+interface HealthInfo {
+  scheduler: string
+  database: string
 }
 
 interface DashboardData {
@@ -75,6 +80,7 @@ function Dashboard() {
   const [fetching, setFetching] = useState(false)
   const [skipping, setSkipping] = useState(false)
   const [checking, setChecking] = useState(false)
+  const [health, setHealth] = useState<HealthInfo | null>(null)
   const [now, setNow] = useState(dayjs())
   const intervalRef = useRef<number | null>(null)
   const hasDataRef = useRef(false)
@@ -103,11 +109,23 @@ function Dashboard() {
     }
   }
 
+  const fetchHealth = async () => {
+    try {
+      const res = await api.get('/health')
+      setHealth({ scheduler: res.data.scheduler, database: res.data.database })
+    } catch {
+      // 后端不可达时也视为异常，提醒用户
+      setHealth({ scheduler: 'unreachable', database: 'error' })
+    }
+  }
+
   useEffect(() => {
     fetchData(!!data)
+    fetchHealth()
 
     intervalRef.current = window.setInterval(() => {
       fetchData(true)
+      fetchHealth()
     }, 30000)
 
     return () => {
@@ -151,6 +169,7 @@ function Dashboard() {
   const inWindow = data?.window === '上班打卡时间' || data?.window === '下班打卡时间'
   const showSkeleton = !data && fetching
   const progress = windowProgress(data?.shift || null, now)
+  const healthDegraded = health !== null && (health.scheduler !== 'running' || health.database !== 'ok')
 
   // 下次检测倒计时：scheduler 每分钟第 0 秒触发（CronTrigger minute="*"）
   const secondsLeft = 60 - now.second()
@@ -178,6 +197,18 @@ function Dashboard() {
           </Space>
         }
       />
+
+      {healthDegraded && (
+        <Alert
+          type="error"
+          showIcon
+          style={{ marginBottom: 24, borderRadius: 12 }}
+          message="定时检测未正常运行，可能收不到打卡提醒"
+          description={`数据库：${health?.database === 'ok' ? '正常' : '异常'}；调度器：${
+            health?.scheduler === 'running' ? '运行中' : '已停止'
+          }。请检查后端容器状态，必要时重启服务。`}
+        />
+      )}
 
       {/* Hero 状态卡：极淡渐变色块 */}
       <SectionCard style={{ marginBottom: 24 }}>
