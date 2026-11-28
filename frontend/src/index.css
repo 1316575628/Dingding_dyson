@@ -214,6 +214,22 @@ body {
   color: var(--gm-on-surface);
 }
 
+/* 仪表盘 Hero 数字 */
+.dash-shift-name {
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.4px;
+  line-height: 1.2;
+}
+
+.dash-clock {
+  font-size: 36px;
+  font-weight: 600;
+  letter-spacing: -1px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ============================================================
    玻璃卡片
    ============================================================ */
@@ -232,10 +248,12 @@ body {
     border-color var(--duration-medium) var(--ease-standard);
 }
 
-.gm-card--hoverable:hover {
-  box-shadow: var(--glass-shadow-hover), var(--glass-highlight);
-  border-color: rgba(255, 255, 255, 0.85);
-  transform: translateY(-2px);
+@media (hover: hover) {
+  .gm-card--hoverable:hover {
+    box-shadow: var(--glass-shadow-hover), var(--glass-highlight);
+    border-color: rgba(255, 255, 255, 0.85);
+    transform: translateY(-2px);
+  }
 }
 
 /* ============================================================
@@ -706,6 +724,63 @@ body {
   backdrop-filter: blur(12px);
 }
 
+/* 表单标签与分隔线 */
+.ant-form-item-label > label {
+  font-weight: 500;
+  color: var(--gm-on-surface-variant) !important;
+}
+
+.ant-divider {
+  border-color: var(--gm-outline-variant) !important;
+}
+
+.ant-empty-description {
+  color: var(--gm-on-surface-faint);
+}
+
+/* 上传拖拽区（日志/设置导入） */
+.ant-upload-drag {
+  background: rgba(255, 255, 255, 0.34) !important;
+  border: 1px dashed rgba(255, 255, 255, 0.85) !important;
+  border-radius: 14px !important;
+  transition: background var(--duration-short) var(--ease-standard),
+    border-color var(--duration-short) var(--ease-standard);
+}
+
+.ant-upload-drag:hover {
+  background: rgba(255, 255, 255, 0.52) !important;
+  border-color: rgba(26, 115, 232, 0.45) !important;
+}
+
+/* 分页 / 开关 / 分段控件统一玻璃质感 */
+.ant-pagination-item {
+  border-radius: 10px !important;
+  background: rgba(255, 255, 255, 0.5) !important;
+  border-color: var(--glass-border) !important;
+}
+
+.ant-pagination-item-active {
+  background: var(--gm-primary-container) !important;
+  border-color: transparent !important;
+}
+
+.ant-switch {
+  background: rgba(15, 23, 42, 0.2) !important;
+}
+
+.ant-switch.ant-switch-checked {
+  background: var(--gm-primary) !important;
+}
+
+.ant-segmented {
+  background: rgba(255, 255, 255, 0.45) !important;
+}
+
+.ant-segmented-item-selected {
+  background: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(23, 43, 77, 0.12) !important;
+}
+
 /* ============================================================
    响应式
    ============================================================ */
@@ -732,5 +807,17 @@ body {
 
   .page-header-title {
     font-size: 24px;
+  }
+
+  .dash-shift-name {
+    font-size: 24px;
+  }
+
+  .dash-clock {
+    font-size: 30px;
+  }
+
+  .gm-metric {
+    font-size: 28px;
   }
 }

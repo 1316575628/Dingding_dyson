@@ -60,18 +60,29 @@ function saveCache(data: DashboardData) {
   }
 }
 
-/** 计算打卡窗口进度（0-100），基于上班时间与提醒提前量 */
-function windowProgress(shift: Shift | null, now: dayjs.Dayjs): number | null {
+type ShiftPhase = 'before' | 'during' | 'after'
+
+/** 计算班次进度与所处阶段，支持跨天夜班 */
+function windowProgress(
+  shift: Shift | null,
+  now: dayjs.Dayjs,
+): { percent: number; phase: ShiftPhase } | null {
   if (!shift || !shift.start_time || !shift.end_time || shift.is_rest) return null
   const [sh, sm] = shift.start_time.split(':').map(Number)
   const [eh, em] = shift.end_time.split(':').map(Number)
-  let start = now.hour(sh).minute(sm).second(0)
+  const start = now.hour(sh).minute(sm).second(0)
   let end = now.hour(eh).minute(em).second(0)
-  if (end.isBefore(start) || end.isSame(start)) end = end.add(1, 'day')
-  if (now.isBefore(start.subtract(2, 'hour'))) return 0
+  if (!end.isAfter(start)) end = end.add(1, 'day') // 跨天或等长班次
+
+  if (now.isBefore(start)) return { percent: 0, phase: 'before' }
+  if (!now.isBefore(end)) return { percent: 100, phase: 'after' }
+
   const total = end.diff(start, 'minute')
   const passed = now.diff(start, 'minute')
-  return Math.min(100, Math.max(0, Math.round((passed / Math.max(total, 1)) * 100)))
+  return {
+    percent: Math.min(100, Math.max(0, Math.round((passed / Math.max(total, 1)) * 100))),
+    phase: 'during',
+  }
 }
 
 function Dashboard() {
@@ -168,7 +179,8 @@ function Dashboard() {
 
   const inWindow = data?.window === '上班打卡时间' || data?.window === '下班打卡时间'
   const showSkeleton = !data && fetching
-  const progress = windowProgress(data?.shift || null, now)
+  const progressInfo = windowProgress(data?.shift || null, now)
+  const progress = progressInfo?.percent ?? null
   const healthDegraded = health !== null && (health.scheduler !== 'running' || health.database !== 'ok')
 
   // 下次检测倒计时：scheduler 每分钟第 0 秒触发（CronTrigger minute="*"）
@@ -222,11 +234,6 @@ function Dashboard() {
               justifyContent: 'space-between',
               flexWrap: 'wrap',
               gap: 24,
-              background: 'linear-gradient(135deg, rgba(26,115,232,0.04) 0%, rgba(52,168,83,0.04) 100%)',
-              borderRadius: 12,
-              padding: 24,
-              margin: -24,
-              width: 'calc(100% + 48px)',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
@@ -249,7 +256,7 @@ function Dashboard() {
                 <div style={{ fontSize: 14, color: 'var(--gm-on-surface-variant)', fontWeight: 500, marginBottom: 4 }}>
                   今日状态
                 </div>
-                <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--gm-on-surface)', marginBottom: 8 }}>
+                <div className="dash-shift-name" style={{ color: 'var(--gm-on-surface)', marginBottom: 8 }}>
                   {data?.shift ? data.shift.name : '休息'}
                 </div>
                 <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
@@ -272,16 +279,7 @@ function Dashboard() {
               <div style={{ fontSize: 14, color: 'var(--gm-on-surface-variant)', fontWeight: 500, marginBottom: 4 }}>
                 当前时间
               </div>
-              <div
-                style={{
-                  fontSize: 36,
-                  fontWeight: 700,
-                  color: 'var(--gm-on-surface)',
-                  letterSpacing: '-1px',
-                  lineHeight: 1.2,
-                  fontVariantNumeric: 'tabular-nums',
-                }}
-              >
+              <div className="dash-clock" style={{ color: 'var(--gm-on-surface)' }}>
                 {now.format('HH:mm:ss')}
               </div>
               <div style={{ fontSize: 14, color: 'var(--gm-on-surface-variant)', fontWeight: 500, marginTop: 4 }}>
@@ -299,10 +297,16 @@ function Dashboard() {
             label="班次进度"
             value={progress === null ? '—' : `${progress}%`}
             loading={showSkeleton}
-            tone={progress !== null && progress >= 100 ? 'success' : 'primary'}
+            tone={progressInfo?.phase === 'after' ? 'success' : 'primary'}
             icon={<FieldTimeOutlined />}
             description={
-              progress === null ? '无有效班次' : progress >= 100 ? '班次已结束' : '当前班次进行中'
+              progress === null
+                ? '无有效班次'
+                : progressInfo?.phase === 'before'
+                  ? '班次尚未开始'
+                  : progressInfo?.phase === 'after'
+                    ? '班次已结束'
+                    : '当前班次进行中'
             }
           >
             {progress !== null && (
@@ -440,9 +444,10 @@ function CloudStatusItem({
         alignItems: 'center',
         gap: 20,
         padding: '20px 24px',
-        borderRadius: 12,
-        background: 'var(--gm-surface-1)',
-        border: `1px solid var(--gm-outline-variant)`,
+        borderRadius: 14,
+        background: 'rgba(255, 255, 255, 0.34)',
+        border: '1px solid var(--glass-border)',
+        boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.6)',
         height: '100%',
       }}
     >
@@ -451,14 +456,15 @@ function CloudStatusItem({
           width: 56,
           height: 56,
           borderRadius: 16,
-          background: 'var(--gm-surface)',
+          background: 'rgba(255, 255, 255, 0.5)',
+          border: '1px solid var(--glass-border)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
           color: tone,
           fontSize: 26,
           flexShrink: 0,
-          boxShadow: 'var(--elev-1)',
+          boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.7)',
         }}
       >
         {icon}
@@ -476,10 +482,10 @@ function CloudStatusItem({
         </div>
         <div
           style={{
-            fontSize: 24,
-            fontWeight: 700,
+            fontSize: 22,
+            fontWeight: 600,
             color: tone,
-            lineHeight: 1.2,
+            lineHeight: 1.25,
             overflow: 'hidden',
             textOverflow: 'ellipsis',
             whiteSpace: 'nowrap',
