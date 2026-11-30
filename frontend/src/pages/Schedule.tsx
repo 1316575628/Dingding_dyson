@@ -94,7 +94,7 @@ function SchedulePage() {
 
   return (
     <div>
-      <PageHeader title="排班日历" subtitle="点击日期快速设置班次，色块表示当天班次" />
+      <PageHeader title="排班日历" subtitle="点击日期快速设置班次" />
 
       <div
         style={{

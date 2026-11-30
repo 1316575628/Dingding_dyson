@@ -131,7 +131,7 @@ function Settings() {
 
   return (
     <div>
-      <PageHeader title="系统设置" subtitle="配置通知渠道、日志保留与数据导入" />
+      <PageHeader title="系统设置" subtitle="通知、日志与数据配置" />
       <Tabs
         className="gm-tabs"
         defaultActiveKey="core"

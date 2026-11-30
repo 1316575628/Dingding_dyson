@@ -170,7 +170,7 @@ function Shifts() {
     <div>
       <PageHeader
         title="班次管理"
-        subtitle="管理班次模板，设置上下班时间与提醒规则"
+        subtitle="管理班次时间与提醒规则"
         actions={
           <Button type="primary" icon={<PlusOutlined />} onClick={openCreate}>
             新建班次

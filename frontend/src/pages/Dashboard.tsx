@@ -191,7 +191,7 @@ function Dashboard() {
     <div>
       <PageHeader
         title="仪表盘"
-        subtitle="查看今日班次、打卡窗口状态和系统运行情况"
+        subtitle="今日班次与打卡状态一览"
         actions={
           <Space size={12}>
             <Button onClick={runCheckNow} loading={checking} disabled={checking}>
@@ -236,18 +236,12 @@ function Dashboard() {
               gap: 24,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 24 }}>
+            <div className="dash-hero-main">
               <div
+                className="dash-hero-icon"
                 style={{
-                  width: 72,
-                  height: 72,
-                  borderRadius: 20,
                   background: data?.shift ? `${data.shift.color}18` : 'var(--gm-surface-1)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
                   color: data?.shift ? data.shift.color : 'var(--gm-on-surface-variant)',
-                  fontSize: 36,
                 }}
               >
                 <DashboardOutlined />
@@ -275,7 +269,7 @@ function Dashboard() {
                 </div>
               </div>
             </div>
-            <div style={{ textAlign: 'right', minWidth: 200 }}>
+            <div className="dash-hero-clock">
               <div style={{ fontSize: 14, color: 'var(--gm-on-surface-variant)', fontWeight: 500, marginBottom: 4 }}>
                 当前时间
               </div>

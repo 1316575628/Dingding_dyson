@@ -144,7 +144,7 @@ function Logs() {
 
   return (
     <div>
-      <PageHeader title="推送日志" subtitle="查看打卡提醒发送记录与系统运行日志" />
+      <PageHeader title="推送日志" subtitle="打卡提醒发送与系统日志" />
       <SectionCard padding={0}>
         {/* 筛选工具栏 */}
         <div
